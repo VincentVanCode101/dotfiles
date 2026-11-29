@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
 APP_NAME="$1"
+WORKSPACE="${2:-$APP_NAME}"
 
 if [[ -z "$APP_NAME" ]]; then
-  echo "Usage: $0 <App Name>"
+  echo "Usage: $0 <App Name> [Workspace]"
   exit 1
 fi
 
@@ -14,6 +15,6 @@ WIN_ID=$(aerospace list-windows --all --json 2>/dev/null | jq -r --arg app "$APP
 if [[ -n "$WIN_ID" && "$WIN_ID" != "null" ]]; then
   aerospace focus --window-id "$WIN_ID"
 else
-  aerospace summon-workspace "$APP_NAME"
+  aerospace summon-workspace "$WORKSPACE"
   open -a "$APP_NAME"
 fi

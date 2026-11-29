@@ -87,8 +87,11 @@ default-root-container-layout = 'tiles'
     ctrl-cmd-w = '''exec-and-forget ~/.config/aerospace/scripts/focus_or_launch WhatsApp'''
     ctrl-cmd-s = '''exec-and-forget ~/.config/aerospace/scripts/focus_or_launch Spotify'''
     ctrl-cmd-k = '''exec-and-forget ~/.config/aerospace/scripts/focus_or_launch KeePassXC'''
+    ctrl-cmd-l = '''exec-and-forget ~/.config/aerospace/scripts/focus_or_launch Slack'''
     ctrl-cmd-o = '''exec-and-forget open -a Obsidian'''
     ctrl-cmd-g = '''exec-and-forget open -a "Google Chrome"'''
+
+    ctrl-cmd-n = '''exec-and-forget ~/.config/aerospace/scripts/notes'''
 
     ctrl-shift-1 = 'move-node-to-workspace 1'
     ctrl-shift-2 = 'move-node-to-workspace 2'
@@ -110,40 +113,31 @@ default-root-container-layout = 'tiles'
 
     alt-r = 'mode resize'
 
-    ctrl-shift-q = 'close'
+    # Closes the window; quits the app if it was its last window (no lingering Dock icon)
+    ctrl-shift-q = 'close --quit-if-last-window'
 
-    cmd-h = []
+    # Disables macOS "Hide" everywhere, but VS Code gets it forwarded (see script)
+    cmd-h = '''exec-and-forget ~/.config/aerospace/scripts/cmd_h'''
     cmd-alt-h = []
 
 [workspace-to-monitor-force-assignment]
-1 = 1
-2 = 1
+# Patterns are case-insensitive regexes on the monitor name; the first one that
+# matches a connected monitor wins, so the lists double as fallbacks.
+# NOT numeric IDs: those are sorted by screen position (left->right, top->bottom)
+# and silently reshuffle whenever the monitor arrangement changes.
+1 = ['built-in', 'P3421W', 'S2721QSA']
+2 = ['built-in', 'P3421W', 'S2721QSA']
 
-3 = 2
-4 = 2
-5 = 2
-6 = 2
-7 = 2
+3 = ['P3421W', 'S2721QSA', 'built-in']
+4 = ['P3421W', 'S2721QSA', 'built-in']
+5 = ['P3421W', 'S2721QSA', 'built-in']
+6 = ['P3421W', 'S2721QSA', 'built-in']
+7 = ['P3421W', 'S2721QSA', 'built-in']
 
-8 = 3
-9 = 3
+8 = ['S2721QSA', 'P3421W', 'built-in']
+9 = ['S2721QSA', 'P3421W', 'built-in']
 
-10 = 4
-
-#[workspace-to-monitor-force-assignment]
-#1 = ['Built-in Retina Display', 'DELL P3421W', 'DELL S2721QSA']
-#2 = ['Built-in Retina Display', 'DELL P3421W', 'DELL S2721QSA']
-
-#3 = ['DELL P3421W', 'DELL S2721QSA', 'Built-in Retina Display']
-#4 = ['DELL P3421W', 'DELL S2721QSA', 'Built-in Retina Display']
-#5 = ['DELL P3421W', 'DELL S2721QSA', 'Built-in Retina Display']
-#6 = ['DELL P3421W', 'DELL S2721QSA', 'Built-in Retina Display']
-#7 = ['DELL P3421W', 'DELL S2721QSA', 'Built-in Retina Display']
-
-#8 = ['DELL S2721QSA', 'DELL P3421W', 'Built-in Retina Display']
-#9 = ['DELL S2721QSA', 'DELL P3421W', 'Built-in Retina Display']
-#10 = ['Sidecar Display (AirPlay)']
-#10 = ['DELL S2721QSA', 'DELL P3421W', 'Built-in Retina Display']
+10 = ['sidecar', 'S2721QSA', 'P3421W', 'built-in']
 
 
 [mode.resize.binding]
@@ -155,19 +149,12 @@ default-root-container-layout = 'tiles'
     esc = 'mode main'
 
 # -----------------------------------------------------------------------------
-# Monitor-IDs statt Klarnamen (seit 2026-04-19)
+# Monitor-Zuweisung: Namensmuster statt numerischer IDs (seit 2026-11-29)
 # -----------------------------------------------------------------------------
-# Die workspace-to-monitor-force-assignment Zuweisung wurde von Monitor-Namen
-# auf numerische IDs umgestellt, um das sogenannte "Spillover"-Problem zu lösen:
-# Dabei landeten Fenster beim Workspace-Wechsel als Overlay auf dem falschen
-# Monitor, weil AeroSpace die Klarnamen unter bestimmten Umständen nicht
-# zuverlässig auflösen konnte (z. B. nach Sleep/Wake oder Monitor-Reconnect).
-#
-# Numerische IDs werden von AeroSpace robuster erkannt als Klarnamen.
-#
-# Mapping der alten Namen auf die neuen IDs:
-#   'Built-in Retina Display'  -> 1  (Workspaces 1, 2)
-#   'DELL P3421W'              -> 2  (Workspaces 3–7)
-#   'DELL S2721QSA'            -> 3  (Workspaces 8, 9)
-#   'Sidecar Display (AirPlay)'-> 4  (Workspace 10)
+# 2026-04-19 wurde auf numerische IDs umgestellt, um "Spillover" zu beheben.
+# Numerische IDs sind aber nicht stabil: AeroSpace sortiert sie nach Position
+# (links->rechts, oben->unten). Nach dem Umstellen der Monitore (Dells links
+# vom MacBook) war 1 = P3421W, 2 = S2721QSA, 3 = Built-in, und alle Workspaces
+# landeten auf dem falschen Monitor. Daher wieder Namen, aber als kurze
+# Regex-Muster mit Fallback-Listen.
 # -----------------------------------------------------------------------------

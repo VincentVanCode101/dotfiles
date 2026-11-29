@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#
+# Open today's note in Obsidian on the "Notes" workspace.
+# Creates ~/dash0/notes and the daily file (dd-mm-yyyy.md) if they don't exist yet.
+
+set -euo pipefail
+
+NOTES_DIR="${NOTES_DIR:-$HOME/dash0/notes}"
+WORKSPACE="Notes"
+APP_NAME="Obsidian"
+
+TODAY=$(date +%d-%m-%Y)
+FILE_PATH="$NOTES_DIR/$TODAY.md"
+
+mkdir -p "$NOTES_DIR"
+
+# A folder only counts as a vault for Obsidian once it has a .obsidian dir.
+mkdir -p "$NOTES_DIR/.obsidian"
+
+if [[ ! -f "$FILE_PATH" ]]; then
+  cat <<EOF >"$FILE_PATH"
+---
+id: $TODAY
+aliases:
+tags:
+  - daily-notes
+links: "[[daily-notes]]"
+---
+
+EOF
+fi
+
+# Put Obsidian on the Notes workspace (or focus it if it's already running).
+"$(dirname "$0")/focus_or_launch" "$APP_NAME" "$WORKSPACE"
+
+# On a cold start the window doesn't exist yet and the URI would be dropped.
+for _ in {1..40}; do
+  if aerospace list-windows --all --json 2>/dev/null |
+    jq -e --arg app "$APP_NAME" 'any(.[]; ."app-name" == $app)' >/dev/null; then
+    break
+  fi
+  sleep 0.25
+done
+
+open "obsidian://open?path=$(jq -rn --arg p "$FILE_PATH" '$p|@uri')"
