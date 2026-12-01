@@ -1,0 +1,141 @@
+#!/bin/bash
+#
+# Manage the ITP exercise folders (e1, e2, e3) in iCloud Drive/TUM/itp.
+#
+# Usage:
+#   itp cp <e1|e2|e3> [folder]   copy folder (default: current) into itp/<eN>/<folder-name>
+#   itp back <e1|e2|e3> [name]   copy itp/<eN>/<name> back next to the current folder, as
+#                                <name>-<eN> (in /x/foo: itp back e1 -> /x/foo-e1); name can
+#                                be left out when it is the current folder's name or the
+#                                only folder in itp/<eN>
+#   itp clear <e1|e2|e3> [-y]    delete everything inside itp/<eN> (asks first unless -y)
+#   itp mark <e1|e2|e3> <done|notdone> [-m "text"]
+#                                put "DONE.md" or "NOT DONE YET.md" into itp/<eN>
+#                                (replaces the other one, so there is only ever one);
+#                                -m adds the text below the title
+#   itp ls [e1|e2|e3]            show what is in itp (or in one eN folder)
+#
+# cp leaves out git data: every .git folder/file (incl. submodules) and .gitmodules,
+# so the copy has no history and no remote connections. Running cp again overwrites the
+# existing copy: it becomes an exact mirror of the source (files no longer in the source
+# are deleted from it; other folders in itp/<eN> are left alone).
+# back mirrors the same way into <name>-<eN>; a .git you created in that copy is kept.
+
+set -euo pipefail
+
+ITP="$HOME/Library/Mobile Documents/com~apple~CloudDocs/TUM/itp"
+SLOTS=(e1 e2 e3)
+
+usage() { sed -n '4,/^#   itp ls/p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+
+slot_dir() {
+  local s="${1:-}"
+  for x in "${SLOTS[@]}"; do
+    [[ "$s" == "$x" ]] && { echo "$ITP/$s"; return; }
+  done
+  echo "Error: target must be one of: ${SLOTS[*]} (got '${s}')" >&2
+  exit 1
+}
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  cp)
+    dest="$(slot_dir "${1:-}")"
+    src="$(cd "${2:-.}" && pwd)"
+    if [[ "$src" == "$ITP"* ]]; then
+      echo "Error: $src is already inside the iCloud itp folder." >&2
+      exit 1
+    fi
+    name="$(basename "$src")"
+    mkdir -p "$dest"
+    rsync -a --delete --delete-excluded --exclude='.git' --exclude='.gitmodules' "$src/" "$dest/$name/"
+    echo "Copied (overwrote) $src -> iCloud Drive/TUM/itp/${1}/$name"
+    ;;
+  back)
+    slot="${1:-}"
+    from="$(slot_dir "$slot")"
+    here="$(pwd)"
+    if [[ "$here" == "$ITP"* ]]; then
+      echo "Error: run back from your own folder, not from inside the iCloud itp folder." >&2
+      exit 1
+    fi
+    [[ -d "$from" ]] || { echo "Error: itp/$slot does not exist." >&2; exit 1; }
+    name="${2:-}"
+    if [[ -z "$name" ]]; then
+      dirs="$(cd "$from" && find . -mindepth 1 -maxdepth 1 -type d | sed 's|^\./||' | sort)"
+      if [[ -d "$from/$(basename "$here")" ]]; then
+        name="$(basename "$here")"
+      elif [[ -z "$dirs" ]]; then
+        echo "Error: itp/$slot has no folder to copy back." >&2; exit 1
+      elif [[ "$(printf '%s\n' "$dirs" | wc -l)" -eq 1 ]]; then
+        name="$dirs"
+      else
+        echo "Error: itp/$slot has several folders, name one: itp back $slot <name>" >&2
+        printf '%s\n' "$dirs" | sed 's/^/  /' >&2
+        exit 1
+      fi
+    fi
+    name="${name%/}"
+    [[ -n "$name" && -d "$from/$name" ]] || { echo "Error: itp/$slot/$name is not a folder." >&2; exit 1; }
+    dest="$(dirname "$here")/$name-$slot"
+    rsync -a --delete --exclude='.git' --exclude='.gitmodules' "$from/$name/" "$dest/"
+    echo "Copied (overwrote) iCloud Drive/TUM/itp/$slot/$name -> $dest"
+    ;;
+  clear)
+    dest="$(slot_dir "${1:-}")"
+    [[ -d "$dest" ]] || { echo "Nothing to clear: itp/$1 does not exist."; exit 0; }
+    if [[ -z "$(ls -A "$dest")" ]]; then
+      echo "itp/$1 is already empty."; exit 0
+    fi
+    if [[ "${2:-}" != "-y" ]]; then
+      echo "This deletes everything in iCloud Drive/TUM/itp/$1:"
+      ls -A "$dest" | sed 's/^/  /'
+      read -r -p "Continue? [y/N] " ans
+      [[ "$ans" == [yY]* ]] || { echo "Aborted."; exit 1; }
+    fi
+    find "$dest" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    echo "Cleared itp/$1"
+    ;;
+  mark)
+    slot="${1:-}"
+    dest="$(slot_dir "$slot")"
+    case "${2:-}" in
+      done)     file="DONE.md" ;;
+      notdone)  file="NOT DONE YET.md" ;;
+      *) echo "Error: status must be 'done' or 'notdone' (got '${2:-}')" >&2; exit 1 ;;
+    esac
+    shift 2
+    msg=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        -m|--message)
+          [[ $# -ge 2 ]] || { echo "Error: $1 needs a text" >&2; exit 1; }
+          msg="$2"; shift 2 ;;
+        -m*) msg="${1#-m}"; shift ;;
+        --message=*) msg="${1#--message=}"; shift ;;
+        *) echo "Error: unknown option '$1'" >&2; exit 1 ;;
+      esac
+    done
+    mkdir -p "$dest"
+    rm -f "$dest/DONE.md" "$dest/NOT DONE YET.md"
+    {
+      echo "# ${file%.md}"
+      if [[ -n "$msg" ]]; then printf '\n%s\n' "$msg"; fi
+    } > "$dest/$file"
+    echo "Marked itp/$slot: $file"
+    ;;
+  ls)
+    if [[ -n "${1:-}" ]]; then
+      dest="$(slot_dir "$1")"
+      ls -la "$dest" 2>/dev/null || echo "itp/$1 does not exist yet."
+    else
+      for s in "${SLOTS[@]}"; do
+        echo "$s:"
+        if [[ -d "$ITP/$s" ]]; then ls -A "$ITP/$s" | sed 's/^/  /'; fi
+      done
+    fi
+    ;;
+  -h|--help|help) usage 0 ;;
+  *) usage ;;
+esac

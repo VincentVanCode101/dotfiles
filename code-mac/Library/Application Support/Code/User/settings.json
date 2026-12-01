@@ -1,4 +1,5 @@
 {
+    "todo-tree.ripgrep.ripgrep": "/opt/homebrew/bin/rg",
     "editor.stickyScroll.enabled": false,
     "editor.minimap.enabled": false,
     "explorer.confirmDelete": false,
@@ -49,6 +50,44 @@
                 "z"
             ]
         },
+        // <C-w>hjkl moves to any pane (sidebar, panel), not just other editor groups.
+        // ctrl+hjkl is taken by AeroSpace window focus.
+        {
+            "before": [
+                "<C-w>",
+                "h"
+            ],
+            "commands": [
+                "workbench.action.navigateLeft"
+            ]
+        },
+        {
+            "before": [
+                "<C-w>",
+                "j"
+            ],
+            "commands": [
+                "workbench.action.navigateDown"
+            ]
+        },
+        {
+            "before": [
+                "<C-w>",
+                "k"
+            ],
+            "commands": [
+                "workbench.action.navigateUp"
+            ]
+        },
+        {
+            "before": [
+                "<C-w>",
+                "l"
+            ],
+            "commands": [
+                "workbench.action.navigateRight"
+            ]
+        },
     ],
     "vim.normalModeKeyBindings": [
         {
@@ -63,7 +102,7 @@
         },
         {
             "before": [
-                "leader",
+                "<leader>",
                 "k"
             ],
             "commands": [
@@ -72,26 +111,7 @@
         },
         {
             "before": [
-                "leader",
-                "c",
-                "a"
-            ],
-            "commands": [
-                "editor.action.quickFix"
-            ]
-        },
-        {
-            "before": [
-                "leader",
-                "k"
-            ],
-            "commands": [
-                "editor.action.showHover"
-            ]
-        },
-        {
-            "before": [
-                "leader",
+                "<leader>",
                 "c",
                 "a"
             ],
@@ -105,4 +125,18 @@
         "asvetliakov.vscode-neovim": 1
     },
     "diffEditor.hideUnchangedRegions.enabled": true,
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.claudeProcessWrapper": "/Users/christoph/.local/scripts/claude-vscode-account",
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "makefile.configureOnOpen": true,
+    "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
+    // Zen mode = only the editor tabs and the code. Toggled with ctrl+cmd+z (see keybindings.json).
+    "zenMode.showTabs": "multiple",
+    "zenMode.fullScreen": false,
+    "zenMode.centerLayout": false,
+    "zenMode.hideLineNumbers": false,
+    "zenMode.hideStatusBar": true,
+    "zenMode.hideActivityBar": true,
+    "chat.disableAIFeatures": true,
+    "explorer.confirmPasteNative": false,
 }

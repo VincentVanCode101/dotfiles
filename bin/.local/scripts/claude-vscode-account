@@ -1,0 +1,38 @@
+#!/bin/sh
+# Picks the Claude Code account by folder. Usage: <this script> <claude binary> <args...>
+# Used by:
+#   - the VS Code extension, via the user setting "claudeCode.claudeProcessWrapper"
+#     (cwd = workspace folder)
+#   - the claude-palette extension (~/projects/claude-palette), which reuses that setting
+#   - the claude() function in ~/.zshrc (cwd = the terminal's directory)
+#
+# Walks up from the current directory; the nearest match wins:
+#   a .claude-account file containing "work" or "personal"  -> that account
+#   /Users/christoph/dash0                                   -> work
+# Nothing matched -> personal.
+# work-claude / privat-claude write the .claude-account file for the current directory.
+#
+#   work     = default config (~/.claude)
+#   personal = ~/.claude-personal (its own login + keychain entry)
+
+account=personal
+dir=$(pwd -P)
+while :; do
+  if [ -f "$dir/.claude-account" ]; then
+    account=$(tr -d '[:space:]' < "$dir/.claude-account")
+    break
+  fi
+  if [ "$dir" = /Users/christoph/dash0 ]; then
+    account=work
+    break
+  fi
+  [ "$dir" = / ] && break
+  dir=$(dirname "$dir")
+done
+
+case "$account" in
+  work) unset CLAUDE_CONFIG_DIR ;;
+  *) export CLAUDE_CONFIG_DIR="$HOME/.claude-personal" ;;
+esac
+
+exec "$@"

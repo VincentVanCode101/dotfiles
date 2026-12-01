@@ -128,16 +128,16 @@ default-root-container-layout = 'tiles'
 1 = ['built-in', 'P3421W', 'S2721QSA']
 2 = ['built-in', 'P3421W', 'S2721QSA']
 
-3 = ['P3421W', 'S2721QSA', 'built-in']
-4 = ['P3421W', 'S2721QSA', 'built-in']
-5 = ['P3421W', 'S2721QSA', 'built-in']
-6 = ['P3421W', 'S2721QSA', 'built-in']
-7 = ['P3421W', 'S2721QSA', 'built-in']
+3 = ['P3421W', 'S2721QSA', 'secondary', 'built-in']
+4 = ['P3421W', 'S2721QSA', 'secondary', 'built-in']
+5 = ['P3421W', 'S2721QSA', 'secondary', 'built-in']
+6 = ['P3421W', 'S2721QSA', 'secondary', 'built-in']
+7 = ['P3421W', 'S2721QSA', 'secondary', 'built-in']
 
-8 = ['S2721QSA', 'P3421W', 'built-in']
-9 = ['S2721QSA', 'P3421W', 'built-in']
+8 = ['S2721QSA', 'P3421W', 'secondary', 'built-in']
+9 = ['S2721QSA', 'P3421W', 'secondary', 'built-in']
 
-10 = ['sidecar', 'S2721QSA', 'P3421W', 'built-in']
+10 = ['sidecar', 'S2721QSA', 'P3421W', 'secondary', 'built-in']
 
 
 [mode.resize.binding]

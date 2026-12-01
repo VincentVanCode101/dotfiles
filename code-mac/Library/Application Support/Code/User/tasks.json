@@ -1,0 +1,31 @@
+// User tasks: available in every workspace.
+// Selection prompt (ctrl+cmd+u, see keybindings.json), copied from ~/projects/claude-palette/vscode/:
+// sends the selection (comment or code + comments) with the file path to Claude in the background via gradle-built (linked into
+// ~/.local/bin by that repo's ./install); reply: `gradle-last`. Label = 120 braille blanks, so the
+// terminal list shows nothing readable while it runs; the terminal closes when done.
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+            "hide": true,
+            "type": "process",
+            "command": "${userHome}/.local/bin/gradle-built",
+            "args": ["${selectedText}", "${file}", "${lineNumber}"],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                // claude runs through the Claude Code extension's wrapper too, if one is set
+                "env": { "CLAUDE_PALETTE_WRAPPER": "${config:claudeCode.claudeProcessWrapper}" }
+            },
+            "presentation": {
+                "reveal": "never",
+                "close": true,
+                "panel": "dedicated",
+                "clear": true,
+                "echo": false,
+                "showReuseMessage": false
+            },
+            "problemMatcher": []
+        }
+    ]
+}

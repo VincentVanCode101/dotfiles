@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Makes the Claude Code VS Code extension use the work account
+# in the current directory and everything below it. Read by claude-vscode-account.
+
+echo work > .claude-account
+
+# Keep the marker out of git status
+if git rev-parse --git-dir > /dev/null 2>&1; then
+    exclude=$(git rev-parse --git-path info/exclude)
+    mkdir -p "$(dirname "$exclude")"
+    grep -qxF .claude-account "$exclude" 2> /dev/null || echo .claude-account >> "$exclude"
+fi
+
+echo "Claude account for $PWD: work"
+echo "Reload the VS Code window (or start a new Claude session) to apply."

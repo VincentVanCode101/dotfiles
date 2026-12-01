@@ -10,6 +10,14 @@
         "command": "-actions.find",
         "when": "editorFocus || editorIsOpen"
     },
+    // While the find widget is open, cmd+h expands it to find & replace.
+    // AeroSpace grabs cmd+h globally and forwards it to VS Code as ctrl+alt+cmd+h
+    // (~/.config/aerospace/scripts/cmd_h), so that's the key bound here.
+    {
+        "key": "ctrl+alt+cmd+h",
+        "command": "editor.action.startFindReplaceAction",
+        "when": "findWidgetVisible"
+    },
     {
         "key": "shift+cmd+f f",
         "command": "workbench.action.findInFiles"
@@ -47,5 +55,117 @@
         "key": "shift+cmd+[Quote]",
         "command": "workbench.action.closePanel",
         "when": "!terminalFocus"
+    },
+    // Vim-style <C-w>hjkl pane switching outside the editor (in the editor, VSCodeVim handles it).
+    // Not in the terminal, so zsh keeps ctrl+w (delete word).
+    {
+        "key": "ctrl+w h",
+        "command": "workbench.action.navigateLeft",
+        "when": "(sideBarFocus || panelFocus) && !terminalFocus && !inputFocus"
+    },
+    {
+        "key": "ctrl+w j",
+        "command": "workbench.action.navigateDown",
+        "when": "(sideBarFocus || panelFocus) && !terminalFocus && !inputFocus"
+    },
+    {
+        "key": "ctrl+w k",
+        "command": "workbench.action.navigateUp",
+        "when": "(sideBarFocus || panelFocus) && !terminalFocus && !inputFocus"
+    },
+    {
+        "key": "ctrl+w l",
+        "command": "workbench.action.navigateRight",
+        "when": "(sideBarFocus || panelFocus) && !terminalFocus && !inputFocus"
+    },
+    // In the Claude Code tab, plain ctrl+w jumps back left to the code. A chord would
+    // also type its h/j/k/l into the prompt box, since webviews receive every keystroke.
+    {
+        "key": "ctrl+w",
+        "command": "workbench.action.navigateLeft",
+        "when": "activeWebviewPanelId == 'claudeVSCodePanel' && !editorTextFocus && !sideBarFocus && !panelFocus && !auxiliaryBarFocus && !inQuickOpen"
+    },
+    // Default ctrl+w on macOS opens the "Switch Window" picker.
+    {
+        "key": "ctrl+w",
+        "command": "-workbench.action.switchWindow"
+    },
+    // tmux-style editor splits with the same prefix and keys as ~/.tmux.conf: ctrl+a | splits
+    // right, ctrl+a - splits down, ctrl+a hjkl moves between editor groups. Scan codes because
+    // of the German layout: | is alt+7 ([Digit7]), - sits where US has / ([Slash]).
+    // Not in the terminal (tmux and zsh need ctrl+a there) and not in the Claude Code tab
+    // (a webview would also type the second key into the prompt).
+    {
+        "key": "ctrl+a alt+[Digit7]",
+        "command": "workbench.action.splitEditorRight",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    {
+        "key": "ctrl+a [Slash]",
+        "command": "workbench.action.splitEditorDown",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    {
+        "key": "ctrl+a h",
+        "command": "workbench.action.focusLeftGroup",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    {
+        "key": "ctrl+a j",
+        "command": "workbench.action.focusBelowGroup",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    {
+        "key": "ctrl+a k",
+        "command": "workbench.action.focusAboveGroup",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    {
+        "key": "ctrl+a l",
+        "command": "workbench.action.focusRightGroup",
+        "when": "!terminalFocus && !inQuickOpen && (activeWebviewPanelId != 'claudeVSCodePanel' || editorTextFocus || sideBarFocus || panelFocus || auxiliaryBarFocus)"
+    },
+    // VSCodeVim's ctrl+a (increment number) would otherwise swallow the prefix in the editor.
+    {
+        "key": "ctrl+a",
+        "command": "-extension.vim_ctrl+a",
+        "when": "editorTextFocus && vim.active && vim.use<C-a> && !inDebugRepl"
+    },
+    // Zen mode: only the tabs stay. Breadcrumbs and the title bar's command center, back/forward
+    // arrows and layout buttons are hidden too (zen mode alone keeps them; on macOS the title bar
+    // itself only goes away in native fullscreen), so entering and leaving both go through these
+    // bindings to keep them in sync.
+    {
+        "key": "ctrl+cmd+z",
+        "command": "runCommands",
+        "args": { "commands": ["workbench.action.toggleZenMode", "breadcrumbs.toggle", "toggle.window.commandCenter", "toggle.workbench.navigationControl.enabled", "toggle.workbench.layoutControl.enabled"] },
+        "when": "!inZenMode"
+    },
+    {
+        "key": "ctrl+cmd+z",
+        "command": "runCommands",
+        "args": { "commands": ["workbench.action.toggleZenMode", "breadcrumbs.toggle", "toggle.window.commandCenter", "toggle.workbench.navigationControl.enabled", "toggle.workbench.layoutControl.enabled"] },
+        "when": "inZenMode"
+    },
+    {
+        "key": "escape escape",
+        "command": "runCommands",
+        "args": { "commands": ["workbench.action.exitZenMode", "breadcrumbs.toggle", "toggle.window.commandCenter", "toggle.workbench.navigationControl.enabled", "toggle.workbench.layoutControl.enabled"] },
+        "when": "inZenMode"
+    },
+    {
+        "key": "escape escape",
+        "command": "-workbench.action.exitZenMode",
+        "when": "inZenMode"
+    },
+    // Hidden Claude prompts (~/projects/claude-palette): ctrl+cmd+i is the fake palette, contributed
+    // by that repo's extension. ctrl+cmd+u: the selected comment is the prompt, via the task in
+    // tasks.json (label = 120 braille blanks). Saves first; only with a selection, since
+    // ${selectedText} makes the task fail otherwise.
+    {
+        "key": "ctrl+cmd+u",
+        "command": "runCommands",
+        "args": { "commands": ["workbench.action.files.saveAll", { "command": "workbench.action.tasks.runTask", "args": "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀" }] },
+        "when": "editorTextFocus && editorHasSelection"
     }
 ]
