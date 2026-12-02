@@ -19,14 +19,38 @@ cd "$WATCH_DIR" || {
 
 echo "$(date) - [START] Auto sync watcher started" >> "$LOG_OUT"
 
+LAST_WARNING=0
+warn() {
+    echo "$(date) - [ERROR] $1" >> "$LOG_ERR"
+    # At most one popup per hour.
+    if [ $(( $(date +%s) - LAST_WARNING )) -ge 3600 ]; then
+        LAST_WARNING=$(date +%s)
+        if [[ "$OS_TYPE" == "Darwin" ]]; then
+            osascript -e "display notification \"$1\" with title \"Second brain sync\"" || true
+        else
+            notify-send "Second brain sync" "$1" || true
+        fi
+    fi
+}
+
+# Committing while a rebase or merge is stuck piles up notes that can't be uploaded.
+repo_is_ok() {
+    if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] || [ -f .git/MERGE_HEAD ] ||
+        ! git symbolic-ref -q HEAD > /dev/null; then
+        warn "Sync is stuck. Your notes are not being backed up."
+        return 1
+    fi
+}
+
 commit_and_push() {
+    repo_is_ok || return 0
     if [ -n "$(git status --porcelain)" ]; then
         git add -A
         if git commit -m "Auto commit from $(uname -n) ($(date +"%a., %d %b. %Y %H:%M:%S %z"))"; then
             if git push origin "$(git rev-parse --abbrev-ref HEAD)"; then
                 echo "$(date) - [PUSHED] Changes pushed" >> "$LOG_OUT"
             else
-                echo "$(date) - [ERROR] Git push failed" >> "$LOG_ERR"
+                warn "Upload to GitHub failed."
             fi
         else
             echo "$(date) - [ERROR] Git commit failed" >> "$LOG_ERR"
@@ -35,6 +59,7 @@ commit_and_push() {
 }
 
 pull_remote_if_needed() {
+    repo_is_ok || return 0
     if git fetch origin; then
         local_head=$(git rev-parse HEAD)
         remote_head=$(git rev-parse "origin/$(git rev-parse --abbrev-ref HEAD)")
@@ -42,11 +67,13 @@ pull_remote_if_needed() {
             if git pull --rebase origin "$(git rev-parse --abbrev-ref HEAD)"; then
                 echo "$(date) - [PULLED] Remote changes pulled" >> "$LOG_OUT"
             else
-                echo "$(date) - [ERROR] Git pull failed" >> "$LOG_ERR"
+                # Undo at once, before anything is committed on top of the half-done rebase.
+                git rebase --abort || true
+                warn "GitHub and this computer have clashing notes."
             fi
         fi
     else
-        echo "$(date) - [ERROR] Git fetch failed" >> "$LOG_ERR"
+        warn "Could not reach GitHub."
     fi
 }
 
