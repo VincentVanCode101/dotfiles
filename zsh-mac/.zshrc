@@ -103,3 +103,6 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=9"
 # claude picks its account by folder, like the VS Code extension: work (~/.claude) under ~/dash0,
 # personal (~/.claude-personal) everywhere else. Logic lives in claude-vscode-account.
 claude() { "$HOME/.local/scripts/claude-vscode-account" "$HOME/.local/bin/claude" "$@"; }
+
+# Opens projects and notes together in VS Code
+alias jarvis='code ~/projects/hq.code-workspace'
