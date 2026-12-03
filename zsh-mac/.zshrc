@@ -104,5 +104,21 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=9"
 # personal (~/.claude-personal) everywhere else. Logic lives in claude-vscode-account.
 claude() { "$HOME/.local/scripts/claude-vscode-account" "$HOME/.local/bin/claude" "$@"; }
 
-# Opens projects and notes together in VS Code
-alias jarvis='code ~/projects/hq.code-workspace'
+# Opens projects and notes together in VS Code. --new opens one more window with a new Claude chat.
+# VS Code shows a workspace file in one window only, so --new opens a copy of it. The copy sits next
+# to the original because its folder paths are relative. Copies older than 30 days are removed.
+# hq.newChatOnStartup makes the HQ dashboard open the chat, so it always lands in the new window.
+# It uses `open`, because `code --new-window` opened nothing when tested from a Claude chat.
+unalias jarvis 2>/dev/null
+jarvis() {
+  local ws=~/projects/hq.code-workspace copy
+  case "${1-}" in
+    '') code "$ws" ;;
+    --new)
+      find ~/projects -maxdepth 1 -type f -name '.jarvis-[0-9]*.code-workspace' -mtime +30 -delete
+      copy=~/projects/.jarvis-$(date +%Y%m%d-%H%M%S).code-workspace
+      sed 's/"hq.openOnStartup": true,/& "hq.newChatOnStartup": true,/' "$ws" > "$copy" &&
+        open -a 'Visual Studio Code' "$copy" ;;
+    *) echo 'usage: jarvis [--new]' >&2; return 2 ;;
+  esac
+}
